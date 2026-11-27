@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Environment & secrets — never commit
+.env
+.env.local
+*.pem
+
+# Local databases & data
+*.db
+*.sqlite*
+backend/uploads/
+backend/sql_app.db
+
+# Frontend
+node_modules/
+dist/
+build/
+.next/
+
+# Playwright
+test-results/
+playwright-report/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
