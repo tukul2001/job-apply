@@ -1,0 +1,33 @@
+services:
+  backend:
+    build: ./backend
+    image: ai-career-backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/sql_app.db}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/data/uploads}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://127.0.0.1:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    volumes:
+      - career_data:/data
+    ports:
+      - "8016:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+  frontend:
+    build: ./frontend
+    image: ai-career-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+volumes:
+  career_data:
