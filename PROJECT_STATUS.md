@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-10 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters, Application Tracking, Browser Automation)
+- **Current Status**: Phase 1-11 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters, Application Tracking, Browser Automation, Interview Prep & Career Assistant)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 42/42 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 55/55 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -19,7 +19,7 @@
 | **Phase 8** | Resume Tailoring & Cover Letter Generation | ✅ Completed |
 | **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | ✅ Completed |
 | **Phase 10** | Playwright Browser Automation (human-approved submissions) | ✅ Completed |
-| **Phase 11** | Interview Prep & Career Assistant Agents | ⏳ In Progress |
+| **Phase 11** | Interview Prep & Career Assistant Agents | ✅ Completed |
 | **Phase 12** | Frontend Development (React / TypeScript / Tailwind) | 📅 Pending |
 | **Phase 13** | End-to-End Testing, Security Audit & Oracle-Disconnection Tests | 📅 Pending |
 | **Phase 14** | Deployment, Packaging & Final Documentation | 📅 Pending |
@@ -55,3 +55,14 @@
   MFA / login walls (`BLOCKED_EXTERNAL`). A run ends `FILLED_READY_FOR_HUMAN`; only a human
   confirmation flips the application to APPLIED. Screenshots stored per-user; 42 passing tests,
   including a real headless-Chromium proof that no submission POST ever leaves the automation.
+- Interview Prep: deterministic question generation keyed on real JD skills (technical) and soft-skill
+  signals (behavioral), gap-aware suggestions that never invent candidate experience, per-answer
+  coaching with source recorded (`deterministic` or `llm:<provider>`), readiness score from real
+  match scores or coverage; 13 passing tests.
+- Career Assistant (`CareerAssistantAgent`): intent-routed answers grounded exclusively in the
+  user's actual DB rows (profile, jobs, matches, applications, sessions); deterministic mode returns
+  real counts and lists; LLM mode receives the same digest fenced as untrusted content with a
+  system prompt forbidding invented facts; chat history persisted; 12 passing tests.
+- Analytics: real-time aggregates only — applications by status with response/interview rates,
+  match score stats (avg/best/worst, verdict distribution), skill coverage from actual JDAnalyses
+  vs profile, event timeline from real Application + BrowserSession rows; no synthetic numbers.

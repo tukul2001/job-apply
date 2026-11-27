@@ -121,4 +121,31 @@ tailored-resume versions (an immutable version row per tailor call).
 | started_at / finished_at | timestamptz | |
 | updated_at | timestamptz | |
 
-Planned tables (later phases): agent_tasks, llm_usage, interview_sessions.
+## interview_sessions
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK users.id, indexed | |
+| job_id | int FK jobs.id, indexed, nullable | NULL = freeform topic |
+| topic | varchar | freeform topic when no job given |
+| mode | varchar | technical / behavioral / mixed (auto from question mix) |
+| questions | JSON | list of {id, question, focus, skill, user_answer, feedback, feedback_source} |
+| source | varchar | deterministic | llm:<provider> |
+| summary | text | prep plan / debrief |
+| score | float | self-assessed readiness 0..100, nullable |
+| status | varchar | ACTIVE / COMPLETED / ABANDONED |
+| created_at | timestamptz | server default now() |
+| updated_at | timestamptz | onupdate |
+
+## assistant_messages
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK users.id, indexed | |
+| role | varchar | user / assistant |
+| content | text | |
+| grounded_in | JSON | digest of which DB rows the reply used |
+| source | varchar | deterministic | llm:<provider> (assistant replies only) |
+| created_at | timestamptz | server default now() |
+
+Planned tables (later phases): agent_tasks, llm_usage.
