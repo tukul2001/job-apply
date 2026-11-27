@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-9 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters, Application Tracking)
+- **Current Status**: Phase 1-10 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters, Application Tracking, Browser Automation)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 37/37 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 42/42 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -18,8 +18,8 @@
 | **Phase 7** | JD Analysis & Deterministic Job Matching Engine | ✅ Completed |
 | **Phase 8** | Resume Tailoring & Cover Letter Generation | ✅ Completed |
 | **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | ✅ Completed |
-| **Phase 10** | Playwright Browser Automation (human-approved submissions) | ⏳ In Progress |
-| **Phase 11** | Interview Prep & Career Assistant Agents | 📅 Pending |
+| **Phase 10** | Playwright Browser Automation (human-approved submissions) | ✅ Completed |
+| **Phase 11** | Interview Prep & Career Assistant Agents | ⏳ In Progress |
 | **Phase 12** | Frontend Development (React / TypeScript / Tailwind) | 📅 Pending |
 | **Phase 13** | End-to-End Testing, Security Audit & Oracle-Disconnection Tests | 📅 Pending |
 | **Phase 14** | Deployment, Packaging & Final Documentation | 📅 Pending |
@@ -49,3 +49,9 @@
 - Application Tracking: 13-status pipeline (INTERESTED → … → HIRED/REJECTED/WITHDRAWN, +ON_HOLD,
   FOLLOW_UP), one application per (user, job), table + kanban endpoints (`/applications/board`
   returns all 13 columns), per-user isolation; 37 passing tests.
+- Browser Automation: Playwright sessions behind a hard human-approval gate — a one-time token
+  (hash stored, shown once) must be presented before anything executes; the engine fills forms
+  only from the candidate's own profile facts, NEVER clicks submit, and stops hard on CAPTCHA /
+  MFA / login walls (`BLOCKED_EXTERNAL`). A run ends `FILLED_READY_FOR_HUMAN`; only a human
+  confirmation flips the application to APPLIED. Screenshots stored per-user; 42 passing tests,
+  including a real headless-Chromium proof that no submission POST ever leaves the automation.

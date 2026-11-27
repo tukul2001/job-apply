@@ -102,4 +102,23 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 Also since Phase 8: `resume_versions.content_json` carries `{"job_id", "source"}` for
 tailored-resume versions (an immutable version row per tailor call).
 
-Planned tables (later phases): agent_tasks, llm_usage, browser_sessions, interview_sessions.
+## browser_sessions
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK users.id | |
+| job_id | int FK jobs.id | |
+| application_id | int FK applications.id | nullable |
+| url | varchar | application page targeted by the run |
+| status | varchar | PENDING_APPROVAL / APPROVED / RUNNING / FILLED_READY_FOR_HUMAN / BLOCKED_EXTERNAL / FAILED / COMPLETED / CANCELLED |
+| approval_token_hash | varchar | sha256 of the one-time human-approval token; token shown once, never stored |
+| approved_at | timestamptz | when the human approved |
+| steps | JSON | [{ts, event, detail}] step log of the run |
+| blocked_reason | varchar | captcha / mfa / login wall — hard stop, never bypassed |
+| screenshot_path | varchar | per-user storage-relative path of the post-fill screenshot |
+| error | varchar | navigation/runtime failure (no secrets) |
+| created_at | timestamptz | |
+| started_at / finished_at | timestamptz | |
+| updated_at | timestamptz | |
+
+Planned tables (later phases): agent_tasks, llm_usage, interview_sessions.

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import ai_settings, applications, auth, jd, jobs, profiles, resumes, tailoring
+from app.api.v1.endpoints import ai_settings, applications, auth, browser, jd, jobs, profiles, resumes, tailoring
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
@@ -12,6 +12,7 @@ api_router.include_router(resumes.router)
 api_router.include_router(jobs.router)
 api_router.include_router(jd.router)
 api_router.include_router(applications.router)
+api_router.include_router(browser.router)
 api_router.include_router(ai_settings.router)
 
 
