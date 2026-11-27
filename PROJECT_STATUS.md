@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-8 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters)
+- **Current Status**: Phase 1-9 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters, Application Tracking)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 32/32 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 37/37 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -17,8 +17,8 @@
 | **Phase 6** | Multi-Source Job Discovery Engine | ✅ Completed |
 | **Phase 7** | JD Analysis & Deterministic Job Matching Engine | ✅ Completed |
 | **Phase 8** | Resume Tailoring & Cover Letter Generation | ✅ Completed |
-| **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | ⏳ In Progress |
-| **Phase 10** | Playwright Browser Automation (human-approved submissions) | 📅 Pending |
+| **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | ✅ Completed |
+| **Phase 10** | Playwright Browser Automation (human-approved submissions) | ⏳ In Progress |
 | **Phase 11** | Interview Prep & Career Assistant Agents | 📅 Pending |
 | **Phase 12** | Frontend Development (React / TypeScript / Tailwind) | 📅 Pending |
 | **Phase 13** | End-to-End Testing, Security Audit & Oracle-Disconnection Tests | 📅 Pending |
@@ -46,3 +46,6 @@
   `ResumeVersion` rows with `content_json={"job_id","source"}`, cover letters in `cover_letters`
   with ownership checks; source (`deterministic` / `llm:<provider>`) recorded on every artifact;
   32 passing tests.
+- Application Tracking: 13-status pipeline (INTERESTED → … → HIRED/REJECTED/WITHDRAWN, +ON_HOLD,
+  FOLLOW_UP), one application per (user, job), table + kanban endpoints (`/applications/board`
+  returns all 13 columns), per-user isolation; 37 passing tests.

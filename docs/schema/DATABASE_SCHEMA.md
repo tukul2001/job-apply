@@ -52,7 +52,7 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 | id | int PK | |
 | user_id | int FK users.id | |
 | job_id | int FK jobs.id | |
-| status | varchar | INTERESTED/APPLIED/INTERVIEWING/... |
+| status | varchar | one of 13 canonical statuses (INTERESTED, APPLIED, SCREENING_CALL, TECHNICAL_INTERVIEW, BEHAVIORAL_INTERVIEW, ON_SITE_INTERVIEW, OFFER_RECEIVED, NEGOTIATION, HIRED, REJECTED, WITHDRAWN, ON_HOLD, FOLLOW_UP) |
 | notes | text | |
 | applied_at | timestamptz | |
 | updated_at | timestamptz | |
