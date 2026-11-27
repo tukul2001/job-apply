@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-3 Complete (Foundation, AI Abstraction, Auth & Profiles)
+- **Current Status**: Phase 1-5 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings & Task Routing)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 10/10 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 17/17 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -12,9 +12,9 @@
 | **Phase 1** | Project Audit, Zero-Oracle Architecture & Baseline Documentation | ✅ Completed |
 | **Phase 2** | Local-First Backend Foundation (FastAPI, SQLite, Alembic, AI Registry) | ✅ Completed |
 | **Phase 3** | User Authentication (JWT) & Candidate Profile Management APIs | ✅ Completed |
-| **Phase 4** | Resume Management, Upload & Parsing Engine | ⏳ In Progress |
-| **Phase 5** | Provider-Agnostic LLM Task Routing & AI Settings UI | 📅 Pending |
-| **Phase 6** | Multi-Source Job Discovery Engine | 📅 Pending |
+| **Phase 4** | Resume Management, Upload & Parsing Engine | ✅ Completed |
+| **Phase 5** | Provider-Agnostic LLM Task Routing & AI Settings APIs | ✅ Completed |
+| **Phase 6** | Multi-Source Job Discovery Engine | ⏳ In Progress |
 | **Phase 7** | JD Analysis & Deterministic Job Matching Engine | 📅 Pending |
 | **Phase 8** | Resume Tailoring & Cover Letter Generation | 📅 Pending |
 | **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | 📅 Pending |
@@ -32,4 +32,8 @@
   fallbacks; OpenAI / Anthropic / Gemini / Ollama / OpenAI-compatible / custom providers.
 - `/api/v1/ai/providers` health endpoint (ONLINE / DEGRADED / OFFLINE / NOT CONFIGURED).
 - JWT auth: register / token / me (bcrypt, jose); one profile per user (upsert + read).
-- 10 passing tests incl. auth round-trip, wrong-password, duplicate email, profile upsert.
+- Resume management: secure per-user file storage, deterministic PDF/DOCX/text parser,
+  versioning, export; cross-user isolation enforced.
+- AI Settings APIs: provider enable/override + task→provider routing (DB-stored, no secrets in DB);
+  routing propagates into `AIService` immediately.
+- 17 passing tests across auth, profiles, resumes, and AI settings.

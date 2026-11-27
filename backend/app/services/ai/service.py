@@ -16,10 +16,21 @@ T = TypeVar("T")
 
 
 class AIService:
-    def __init__(self, registry: ProviderRegistry | None = None):
+    def __init__(self, registry: ProviderRegistry | None = None, routing: dict | None = None):
         self.registry = registry or build_default_registry()
+        # task value -> provider name (None = auto). Refreshable from the DB.
+        self._routing: dict[str, str | None] = routing or {}
+
+    def set_routing(self, routing: dict[str, str | None]) -> None:
+        self._routing = routing or {}
 
     def provider_for(self, task: LLMTask, model: str | None = None):
+        # Explicit task routing wins; fall back to registry auto-selection.
+        forced = self._routing.get(task.value)
+        if forced:
+            provider = self.registry.get(forced)
+            if provider is not None and provider.is_configured:
+                return provider
         return self.registry.route(task, model=model)
 
     def is_available(self) -> bool:
@@ -42,7 +53,7 @@ class AIService:
         - The Result always records its source ("llm:<provider>" or
           "deterministic") so the UI can be transparent about what happened.
         """
-        provider = self.registry.route(task, model=model)
+        provider = self.provider_for(task, model)
         if provider is None:
             if fallback is None:
                 raise LLMError(
