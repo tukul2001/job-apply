@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-7 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching)
+- **Current Status**: Phase 1-8 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 28/28 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 32/32 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -16,8 +16,8 @@
 | **Phase 5** | Provider-Agnostic LLM Task Routing & AI Settings APIs | ✅ Completed |
 | **Phase 6** | Multi-Source Job Discovery Engine | ✅ Completed |
 | **Phase 7** | JD Analysis & Deterministic Job Matching Engine | ✅ Completed |
-| **Phase 8** | Resume Tailoring & Cover Letter Generation | ⏳ In Progress |
-| **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | 📅 Pending |
+| **Phase 8** | Resume Tailoring & Cover Letter Generation | ✅ Completed |
+| **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | ⏳ In Progress |
 | **Phase 10** | Playwright Browser Automation (human-approved submissions) | 📅 Pending |
 | **Phase 11** | Interview Prep & Career Assistant Agents | 📅 Pending |
 | **Phase 12** | Frontend Development (React / TypeScript / Tailwind) | 📅 Pending |
@@ -41,3 +41,8 @@
 - JD Analysis & Matching: deterministic skill/experience/seniority/education extraction, 7-criterion
   weighted matcher (tech 35 / exp 20 / resp 15 / role 10 / location 10 / edu 5 / other 5,
   configurable), per-criterion breakdown stored in `match_scores`; 28 passing tests.
+- Resume Tailoring & Cover Letters: no-fabrication tailoring (deterministic fallback reorders only the
+  candidate's own facts; LLM path fenced via untrusted_content), tailored content stored as immutable
+  `ResumeVersion` rows with `content_json={"job_id","source"}`, cover letters in `cover_letters`
+  with ownership checks; source (`deterministic` / `llm:<provider>`) recorded on every artifact;
+  32 passing tests.

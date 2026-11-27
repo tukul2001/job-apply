@@ -86,4 +86,20 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 | verdict | varchar | strong_match / likely_match / weak_match |
 | created_at | timestamptz | |
 
-Planned tables (later phases): cover_letters, agent_tasks, llm_usage, browser_sessions, interview_sessions.
+## cover_letters
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK users.id | |
+| job_id | int FK jobs.id | |
+| resume_id | int FK resumes.id | nullable — letter grounded in profile only when omitted |
+| body | text | generated letter (grounded in candidate facts) |
+| source | varchar | `deterministic` or `llm:<provider>` — never anonymous |
+| notes | varchar | |
+| created_at | timestamptz | |
+| updated_at | timestamptz | |
+
+Also since Phase 8: `resume_versions.content_json` carries `{"job_id", "source"}` for
+tailored-resume versions (an immutable version row per tailor call).
+
+Planned tables (later phases): agent_tasks, llm_usage, browser_sessions, interview_sessions.

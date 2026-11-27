@@ -1,10 +1,13 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import ai_settings, auth, jd, jobs, profiles, resumes
+from app.api.v1.endpoints import ai_settings, auth, jd, jobs, profiles, resumes, tailoring
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
 api_router.include_router(profiles.router)
+# tailoring before resumes: its /resumes/cover-letters routes must not be
+# captured by resumes' /{resume_id} int param
+api_router.include_router(tailoring.router)
 api_router.include_router(resumes.router)
 api_router.include_router(jobs.router)
 api_router.include_router(jd.router)
