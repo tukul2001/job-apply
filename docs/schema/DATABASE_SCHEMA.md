@@ -21,6 +21,7 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 | summary | varchar | |
 | skills | JSON (list[str]) | |
 | experience_years | float | |
+| education_level | varchar | none / bachelor / master / phd |
 | location_preference | varchar | |
 | remote_preference | bool | default false |
 | target_roles | JSON (list[str]) | |
@@ -56,5 +57,33 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 | applied_at | timestamptz | |
 | updated_at | timestamptz | |
 
-Planned tables (later phases): jd_analyses, match_scores, cover_letters, agent_tasks,
-llm_usage, browser_sessions, interview_sessions.
+## jd_analyses
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK users.id | |
+| job_id | int FK jobs.id | |
+| job_skills | JSON (list[str]) | deterministic skill extraction |
+| required_years | float | nullable — no minimum stated |
+| seniority | varchar | junior/mid/senior/lead/unknown |
+| education_required | varchar | bachelor/master/phd, nullable |
+| education_mentioned | varchar | highest degree mentioned, even if not required |
+| soft_skills | JSON (list[str]) | |
+| source | varchar | `deterministic` (LLM sources later) |
+| notes | varchar | |
+| created_at | timestamptz | |
+
+## match_scores
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| user_id | int FK users.id | |
+| job_id | int FK jobs.id | |
+| resume_id | int FK resumes.id | nullable |
+| score | float | 0..100, weighted |
+| breakdown | JSON | per-criterion {score, weight_pct, detail} — every point explainable |
+| weights | JSON | the weights actually used |
+| verdict | varchar | strong_match / likely_match / weak_match |
+| created_at | timestamptz | |
+
+Planned tables (later phases): cover_letters, agent_tasks, llm_usage, browser_sessions, interview_sessions.

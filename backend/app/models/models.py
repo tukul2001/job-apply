@@ -19,6 +19,7 @@ class CandidateProfile(Base):
     summary = Column(String)
     skills = Column(JSON)  # List of skill strings
     experience_years = Column(Float)
+    education_level = Column(String)  # none / bachelor / master / phd
     location_preference = Column(String)
     remote_preference = Column(Boolean, default=False)
     target_roles = Column(JSON)

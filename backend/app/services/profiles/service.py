@@ -19,6 +19,7 @@ def upsert_profile(db: Session, user: User, payload: CandidateProfileIn) -> Cand
         "summary",
         "skills",
         "experience_years",
+        "education_level",
         "location_preference",
         "remote_preference",
         "target_roles",

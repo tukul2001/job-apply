@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-6 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery)
+- **Current Status**: Phase 1-7 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 23/23 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 28/28 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -15,8 +15,8 @@
 | **Phase 4** | Resume Management, Upload & Parsing Engine | ✅ Completed |
 | **Phase 5** | Provider-Agnostic LLM Task Routing & AI Settings APIs | ✅ Completed |
 | **Phase 6** | Multi-Source Job Discovery Engine | ✅ Completed |
-| **Phase 7** | JD Analysis & Deterministic Job Matching Engine | ⏳ In Progress |
-| **Phase 8** | Resume Tailoring & Cover Letter Generation | 📅 Pending |
+| **Phase 7** | JD Analysis & Deterministic Job Matching Engine | ✅ Completed |
+| **Phase 8** | Resume Tailoring & Cover Letter Generation | ⏳ In Progress |
 | **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | 📅 Pending |
 | **Phase 10** | Playwright Browser Automation (human-approved submissions) | 📅 Pending |
 | **Phase 11** | Interview Prep & Career Assistant Agents | 📅 Pending |
@@ -38,3 +38,6 @@
   routing propagates into `AIService` immediately.
 - Job Discovery: source-adapter framework (JSON feed / manual), idempotent upsert via external_id,
   per-user scoping + cross-user isolation; 23 passing tests across all modules.
+- JD Analysis & Matching: deterministic skill/experience/seniority/education extraction, 7-criterion
+  weighted matcher (tech 35 / exp 20 / resp 15 / role 10 / location 10 / edu 5 / other 5,
+  configurable), per-criterion breakdown stored in `match_scores`; 28 passing tests.

@@ -22,8 +22,14 @@ def available_sources() -> list[str]:
 
 
 def _upsert_one(db: Session, user_id: int | None, rec: JobRecord) -> str:
-    """Insert-or-update one record. Returns 'added' | 'updated' | 'skipped'."""
-    existing = db.query(Job).filter_by(external_id=rec.external_id).first()
+    """Insert-or-update one record for THIS user's view. Returns
+    'added' | 'updated' | 'skipped'. Upsert key: (user_id, external_id)."""
+    q = db.query(Job).filter_by(external_id=rec.external_id)
+    if user_id is None:
+        q = q.filter(Job.user_id.is_(None))
+    else:
+        q = q.filter(Job.user_id == user_id)
+    existing = q.first()
     if existing:
         existing.title = rec.title or existing.title
         existing.company = rec.company or existing.company
