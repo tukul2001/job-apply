@@ -7,7 +7,7 @@ pydantic-settings
 python-dotenv
 python-multipart
 python-jose[cryptography]
-passlib[bcrypt]
+bcrypt
 psycopg2-binary
 pytest
 httpx
@@ -19,3 +19,4 @@ python-docx
 pypdf
 loguru
 playwright
+email-validator
