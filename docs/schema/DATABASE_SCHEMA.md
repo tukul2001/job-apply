@@ -30,17 +30,20 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 | Column | Type | Notes |
 |---|---|---|
 | id | int PK | |
-| external_id | varchar, unique, indexed | dedupe across re-crawls |
+| user_id | int FK users.id, nullable | NULL = system/shared (ingested) job; set = user-owned |
+| external_id | varchar, indexed | dedupe across re-ingests (non-unique — several users may own the same external posting) |
 | title | varchar, indexed | |
 | company | varchar, indexed | |
 | location | varchar | |
+| remote | bool | default false |
 | description | text | untrusted content (prompt-injection sandboxed) |
 | url | varchar | |
 | salary_range | varchar | |
-| posted_at | timestamptz | |
-| source | varchar | linkedin/indeed/... |
-| raw_data | JSON | full scrape payload |
+| posted_at | timestamptz | nullable |
+| source | varchar | manual / json_feed / linkedin / indeed / ... |
+| raw_data | JSON | full source payload |
 | created_at | timestamptz | |
+| updated_at | timestamptz | onupdate |
 
 ## applications
 | Column | Type | Notes |
@@ -53,5 +56,5 @@ Default runtime database: `backend/sql_app.db` (SQLite). PostgreSQL in productio
 | applied_at | timestamptz | |
 | updated_at | timestamptz | |
 
-Planned tables (later phases): resumes, resume_versions, jd_analyses, match_scores,
-cover_letters, agent_tasks, llm_usage, browser_sessions, interview_sessions.
+Planned tables (later phases): jd_analyses, match_scores, cover_letters, agent_tasks,
+llm_usage, browser_sessions, interview_sessions.

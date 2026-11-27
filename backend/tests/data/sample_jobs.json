@@ -1,0 +1,33 @@
+[
+  {
+    "external_id": "acme-1001",
+    "title": "Senior Backend Engineer",
+    "company": "Acme Corp",
+    "location": "Remote (US)",
+    "remote": true,
+    "description": "Design and ship reliable APIs. Python/FastAPI, SQL, cloud services.",
+    "url": "https://example.com/jobs/acme-1001",
+    "salary": "$150k-$190k",
+    "applied_for_tags": ["python", "backend"]
+  },
+  {
+    "external_id": "acme-1002",
+    "title": "Data Engineer",
+    "company": "Acme Corp",
+    "location": "Austin, TX",
+    "remote": false,
+    "description": "Build ETL pipelines and data platforms. Spark, Airflow, dbt.",
+    "url": "https://example.com/jobs/acme-1002",
+    "salary": "$130k-$170k"
+  },
+  {
+    "external_id": "globex-2001",
+    "title": "Frontend Engineer",
+    "company": "Globex",
+    "location": "Berlin, DE",
+    "remote": true,
+    "description": "Own product surfaces. React, TypeScript, modern CSS.",
+    "url": "https://example.com/jobs/globex-2001",
+    "salary": "€80k-€110k"
+  }
+]

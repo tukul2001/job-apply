@@ -1,9 +1,9 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-5 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings & Task Routing)
+- **Current Status**: Phase 1-6 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery)
 - **Last Updated**: 2026-11-27
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 17/17 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 23/23 passing backend unit tests (`pytest`)
 
 ## Roadmap & Module Tracking
 
@@ -14,8 +14,8 @@
 | **Phase 3** | User Authentication (JWT) & Candidate Profile Management APIs | ✅ Completed |
 | **Phase 4** | Resume Management, Upload & Parsing Engine | ✅ Completed |
 | **Phase 5** | Provider-Agnostic LLM Task Routing & AI Settings APIs | ✅ Completed |
-| **Phase 6** | Multi-Source Job Discovery Engine | ⏳ In Progress |
-| **Phase 7** | JD Analysis & Deterministic Job Matching Engine | 📅 Pending |
+| **Phase 6** | Multi-Source Job Discovery Engine | ✅ Completed |
+| **Phase 7** | JD Analysis & Deterministic Job Matching Engine | ⏳ In Progress |
 | **Phase 8** | Resume Tailoring & Cover Letter Generation | 📅 Pending |
 | **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | 📅 Pending |
 | **Phase 10** | Playwright Browser Automation (human-approved submissions) | 📅 Pending |
@@ -36,4 +36,5 @@
   versioning, export; cross-user isolation enforced.
 - AI Settings APIs: provider enable/override + task→provider routing (DB-stored, no secrets in DB);
   routing propagates into `AIService` immediately.
-- 17 passing tests across auth, profiles, resumes, and AI settings.
+- Job Discovery: source-adapter framework (JSON feed / manual), idempotent upsert via external_id,
+  per-user scoping + cross-user isolation; 23 passing tests across all modules.

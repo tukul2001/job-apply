@@ -27,17 +27,20 @@ class CandidateProfile(Base):
 class Job(Base):
     __tablename__ = "jobs"
     id = Column(Integer, primary_key=True, index=True)
-    external_id = Column(String, unique=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=True)
+    external_id = Column(String, index=True, nullable=True)
     title = Column(String, index=True)
     company = Column(String, index=True)
     location = Column(String)
+    remote = Column(Boolean, default=False)
     description = Column(String)
     url = Column(String)
     salary_range = Column(String)
     posted_at = Column(DateTime)
-    source = Column(String)  # LinkedIn, Indeed, etc.
+    source = Column(String, default="manual")  # manual, json_feed, LinkedIn, Indeed, etc.
     raw_data = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 class Application(Base):
     __tablename__ = "applications"
