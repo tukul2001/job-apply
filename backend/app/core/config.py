@@ -44,6 +44,26 @@ def _env(key: str, default: str = "") -> str:
     return os.environ.get(key, default)
 
 
+# Default origins for local development (frontend dev server + common host).
+# Override in production with the CORS_ORIGINS env var (comma-separated).
+_DEFAULT_CORS_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+
+def cors_origins() -> list[str]:
+    """CORS origins: comma-separated CORS_ORIGINS env var, or dev defaults.
+
+    Read at call time so tests and runtime config changes are honored.
+    """
+    raw = os.environ.get("CORS_ORIGINS", "")
+    origins = [o.strip() for o in raw.split(",") if o.strip()]
+    return origins or list(_DEFAULT_CORS_ORIGINS)
+
+
 settings = Settings()
 # Merge environment overrides for optional provider keys (env wins over defaults).
 settings.OPENAI_API_KEY = _env("OPENAI_API_KEY", settings.OPENAI_API_KEY)
