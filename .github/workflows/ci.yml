@@ -59,6 +59,10 @@ jobs:
         run: |
           playwright install chromium --with-deps || true
 
+      - name: Install poppler-utils for PDF verification
+        run: |
+          sudo apt-get update && sudo apt-get install -y poppler-utils || true
+
       - name: Create root role in PostgreSQL
         run: |
           PGPASSWORD=postgres psql -h localhost -U postgres -d ai_career_agent_test -c "CREATE ROLE root WITH LOGIN SUPERUSER;" || true

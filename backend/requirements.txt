@@ -11,6 +11,7 @@ bcrypt
 psycopg2-binary
 psycopg
 pytest
+pytest-asyncio
 httpx
 openai
 anthropic
