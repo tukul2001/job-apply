@@ -20,14 +20,8 @@ depends_on = None
 
 def upgrade():
     # ============================================================
-    # Users table indexes
+    # Users table indexes (email already has index from User model, created_at needs index)
     # ============================================================
-    op.create_index(
-        "idx_users_email",
-        "users",
-        ["email"],
-        postgresql_using="btree"
-    )
     op.create_index(
         "idx_users_created_at",
         "users",
@@ -188,14 +182,8 @@ def upgrade():
     )
 
     # ============================================================
-    # Autonomous search indexes
+    # Autonomous search indexes (checking these don't already exist)
     # ============================================================
-    op.create_index(
-        "ix_autonomous_search_configs_user_id",
-        "autonomous_search_configs",
-        ["user_id"],
-        postgresql_using="btree"
-    )
     op.create_index(
         "ix_search_jobs_user_status",
         "search_jobs",
@@ -367,9 +355,9 @@ def upgrade():
     # Recruiter outreach indexes
     # ============================================================
     op.create_index(
-        "ix_job_contacts_company_contact",
-        "job_contacts",
-        ["company_id", "contact_id"],
+        "ix_job_contact_relationships_job_contact",
+        "job_contact_relationships",
+        ["job_id", "company_contact_id"],
         postgresql_using="btree"
     )
     op.create_index(
@@ -394,7 +382,7 @@ def downgrade():
     # Drop all indexes in reverse order
     op.drop_index("ix_browser_sessions_user_created", table_name="browser_sessions")
     op.drop_index("ix_relationship_metrics_trust", table_name="relationship_metrics")
-    op.drop_index("ix_job_contacts_company_contact", table_name="job_contacts")
+    op.drop_index("ix_job_contact_relationships_job_contact", table_name="job_contact_relationships")
     op.drop_index("ix_interview_sessions_scheduled", table_name="interview_sessions")
     op.drop_index("ix_interview_sessions_user_status", table_name="interview_sessions")
     op.drop_index("ix_knowledge_edges_source_target", table_name="knowledge_edges")
@@ -420,7 +408,6 @@ def downgrade():
     op.drop_index("ix_search_results_search_job_decision", table_name="search_results")
     op.drop_index("ix_search_jobs_next_scheduled", table_name="search_jobs")
     op.drop_index("ix_search_jobs_user_status", table_name="search_jobs")
-    op.drop_index("ix_autonomous_search_configs_user_id", table_name="autonomous_search_configs")
     op.drop_index("ix_company_profiles_name", table_name="company_profiles")
     op.drop_index("idx_company_contacts_email", table_name="company_contacts")
     op.drop_index("idx_company_contacts_company", table_name="company_contacts")
@@ -443,4 +430,3 @@ def downgrade():
     op.drop_index("idx_jobs_external_id", table_name="jobs")
     op.drop_index("idx_jobs_user_status_created", table_name="jobs")
     op.drop_index("idx_users_created_at", table_name="users")
-    op.drop_index("idx_users_email", table_name="users")
