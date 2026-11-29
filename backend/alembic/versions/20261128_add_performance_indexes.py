@@ -80,12 +80,6 @@ def upgrade():
         postgresql_using="btree"
     )
     op.create_index(
-        "idx_applications_user_created",
-        "applications",
-        ["user_id", "created_at"],
-        postgresql_using="btree"
-    )
-    op.create_index(
         "idx_applications_status",
         "applications",
         ["status"],
@@ -442,7 +436,6 @@ def downgrade():
     op.drop_index("idx_resumes_user_created", table_name="resumes")
     op.drop_index("idx_applications_job_id", table_name="applications")
     op.drop_index("idx_applications_status", table_name="applications")
-    op.drop_index("idx_applications_user_created", table_name="applications")
     op.drop_index("idx_applications_user_status", table_name="applications")
     op.drop_index("idx_jobs_remote_created", table_name="jobs")
     op.drop_index("idx_jobs_title_company", table_name="jobs")
