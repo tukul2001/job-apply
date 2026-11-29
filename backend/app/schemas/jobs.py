@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -34,6 +35,26 @@ class JobOut(BaseModel):
     posted_at: datetime | None
     created_at: datetime
     updated_at: datetime | None
+
+
+class JobListResponse(BaseModel):
+    """Paginated response for job listings (Phase 17 optimization)."""
+    items: list[JobOut]
+    total: int
+    page: int
+    per_page: int
+    has_next: bool
+    has_prev: bool
+
+
+class JobSearchParams(BaseModel):
+    """Search parameters with pagination (Phase 17 optimization)."""
+    search: Optional[str] = Field(None, max_length=200, description="Search in title, company, location")
+    source: Optional[str] = Field(None, description="Filter by job source")
+    page: int = Field(1, ge=1, description="Page number (1-indexed)")
+    per_page: int = Field(20, ge=1, le=100, description="Items per page")
+    sort: Optional[str] = Field(None, description="Sort field (created_at, title, company)")
+    sort_dir: str = Field("desc", pattern="^(asc|desc)$", description="Sort direction")
 
 
 class IngestIn(BaseModel):

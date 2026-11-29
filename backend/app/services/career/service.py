@@ -15,13 +15,14 @@ from sqlalchemy.orm import Session
 
 from app.models.career import CoverLetter
 from app.models.jd import JDAnalysis
-from app.models.models import CandidateProfile, Job, User
+from app.models.models import CandidateProfile, User
 from app.models.resume import Resume, ResumeVersion
+from app.models.job_discovery import NormalizedJob
 from app.services.ai.llm import LLMTask
 from app.services.ai.service import ai_service
 
 
-def _jd_context(db: Session, user_id: int, job: Job) -> dict:
+def _jd_context(db: Session, user_id: int, job: NormalizedJob) -> dict:
     analysis = (
         db.query(JDAnalysis)
         .filter(JDAnalysis.user_id == user_id, JDAnalysis.job_id == job.id)
@@ -90,10 +91,10 @@ def _deterministic_tailored_resume(facts: dict, jd: dict, resume_text: str | Non
     return "\n".join(lines)
 
 
-def _deterministic_cover_letter(job: Job, jd: dict, facts: dict) -> str:
+def _deterministic_cover_letter(job: NormalizedJob, jd: dict, facts: dict) -> str:
     skills = ", ".join(facts["skills"][:8]) or "relevant skills"
     opening = (
-        f"Dear {job.company} hiring team," if job.company else "Dear Hiring Team,"
+        f"Dear {job.company_name} hiring team," if job.company_name else "Dear Hiring Team,"
     )
     years_line = f" With {facts['years']:g} years of experience" if facts.get("years") else ""
     loc = facts.get("location")
@@ -138,8 +139,8 @@ def tailor_resume(
     resume = db.query(Resume).filter(Resume.id == resume_id, Resume.user_id == user_id).first()
     if resume is None:
         raise HTTPException(status_code=404, detail="Resume not found")
-    job = db.get(Job, job_id)
-    if job is None or (job.user_id is not None and job.user_id != user_id):
+    job = db.get(NormalizedJob, job_id)
+    if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
 
     jd = _jd_context(db, user_id, job)
@@ -151,7 +152,7 @@ def tailor_resume(
     source = "deterministic"
     if use_llm:
         prompt = (
-            f"Tailor the candidate's resume for: {job.title} at {job.company or 'company'}. "
+            f"Tailor the candidate's resume for: {job.title} at {job.company_name or 'company'}. "
             f"JD requirements: {', '.join(jd['skills']) or 'none detected'}. "
             "Use only the fenced candidate content below; keep every fact grounded."
         )
@@ -172,7 +173,7 @@ def tailor_resume(
 
 
 def _store_tailored_version(
-    db: Session, user_id: int, resume: Resume, job: Job, content: str, source: str
+    db: Session, user_id: int, resume: Resume, job: NormalizedJob, content: str, source: str
 ) -> ResumeVersion:
     next_version = (
         db.query(ResumeVersion.version)
@@ -201,8 +202,8 @@ def generate_cover_letter(
     resume_id: int | None = None,
     use_llm: bool = True,
 ) -> CoverLetter:
-    job = db.get(Job, job_id)
-    if job is None or (job.user_id is not None and job.user_id != user_id):
+    job = db.get(NormalizedJob, job_id)
+    if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
     resume = None
     if resume_id:
@@ -220,7 +221,7 @@ def generate_cover_letter(
     if use_llm:
         candidate_blob = resume.parsed_text if resume else ""
         prompt = (
-            f"Write a cover letter for: {job.title} at {job.company or 'company'} "
+            f"Write a cover letter for: {job.title} at {job.company_name or 'company'} "
             f"in {job.location or 'remote'}. JD highlights: {', '.join(jd['skills']) or 'none'}. "
             "Use only the fenced candidate content below; keep every claim grounded."
         )

@@ -1,0 +1,163 @@
+{
+  "metadata": {
+    "index_baseline": 100,
+    "index_label": "Index",
+    "baseline_description": "Global tech salary benchmark (2024)"
+  },
+  "companies": [
+    {
+      "company": "Google",
+      "city": "Mountain View",
+      "categories": {
+        "Software Engineer": {
+          "count": 1500,
+          "index": 145.5
+        },
+        "Senior Software Engineer": {
+          "count": 800,
+          "index": 165.2
+        }
+      }
+    },
+    {
+      "company": "Microsoft",
+      "city": "Redmond",
+      "categories": {
+        "Software Engineer": {
+          "count": 1200,
+          "index": 138.0
+        }
+      }
+    },
+    {
+      "company": "Amazon",
+      "city": "Seattle",
+      "categories": {
+        "Software Engineer": {
+          "count": 1800,
+          "index": 132.5
+        }
+      }
+    },
+    {
+      "company": "Meta",
+      "city": "Menlo Park",
+      "categories": {
+        "Software Engineer": {
+          "count": 900,
+          "index": 152.0
+        }
+      }
+    },
+    {
+      "company": "Apple",
+      "city": "Cupertino",
+      "categories": {
+        "Software Engineer": {
+          "count": 750,
+          "index": 148.0
+        }
+      }
+    },
+    {
+      "company": "Tesla",
+      "city": "Palo Alto",
+      "categories": {
+        "Software Engineer": {
+          "count": 400,
+          "index": 125.0
+        }
+      }
+    },
+    {
+      "company": "Netflix",
+      "city": "Los Gatos",
+      "categories": {
+        "Software Engineer": {
+          "count": 350,
+          "index": 175.0
+        }
+      }
+    },
+    {
+      "company": "Stripe",
+      "city": "San Francisco",
+      "categories": {
+        "Software Engineer": {
+          "count": 300,
+          "index": 155.0
+        }
+      }
+    },
+    {
+      "company": "Airbnb",
+      "city": "San Francisco",
+      "categories": {
+        "Software Engineer": {
+          "count": 250,
+          "index": 142.0
+        }
+      }
+    },
+    {
+      "company": "Shopify",
+      "city": "Ottawa",
+      "categories": {
+        "Software Engineer": {
+          "count": 450,
+          "index": 118.0
+        }
+      }
+    },
+    {
+      "company": "Salesforce",
+      "city": "San Francisco",
+      "categories": {
+        "Software Engineer": {
+          "count": 600,
+          "index": 130.0
+        }
+      }
+    },
+    {
+      "company": "HubSpot",
+      "city": "Cambridge",
+      "categories": {
+        "Software Engineer": {
+          "count": 280,
+          "index": 115.0
+        }
+      }
+    },
+    {
+      "company": "Asana",
+      "city": "San Francisco",
+      "categories": {
+        "Software Engineer": {
+          "count": 180,
+          "index": 138.0
+        }
+      }
+    },
+    {
+      "company": "Notion",
+      "city": "San Francisco",
+      "categories": {
+        "Software Engineer": {
+          "count": 150,
+          "index": 145.0
+        }
+      }
+    },
+    {
+      "company": "Figma",
+      "city": "San Francisco",
+      "categories": {
+        "Software Engineer": {
+          "count": 200,
+          "index": 158.0
+        }
+      }
+    }
+  ]
+}

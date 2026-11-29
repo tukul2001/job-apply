@@ -2,17 +2,21 @@ services:
   backend:
     build: ./backend
     image: ai-career-backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     environment:
       DATABASE_URL: ${DATABASE_URL:-sqlite:////data/sql_app.db}
       UPLOAD_DIR: ${UPLOAD_DIR:-/data/uploads}
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
-      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://10.0.0.94:5173,http://100.88.147.4:5173}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://127.0.0.1:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      CUSTOM_LLM_BASE_URL: ${CUSTOM_LLM_BASE_URL:-http://100.88.147.4:3001/v1}
+      CUSTOM_LLM_API_KEY: ${CUSTOM_LLM_API_KEY:-freellmapi-ca5d25f79132ced6d04edc29d844e92636991fdf550f1ea2}
+      CUSTOM_LLM_MODEL: ${CUSTOM_LLM_MODEL:-auto}
     volumes:
       - career_data:/data
     ports:

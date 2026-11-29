@@ -20,3 +20,10 @@ pypdf
 loguru
 playwright
 email-validator
+beautifulsoup4
+lxml
+scrapling
+apscheduler
+redis
+celery
+networkx

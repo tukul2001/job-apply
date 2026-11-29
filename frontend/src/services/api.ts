@@ -1,5 +1,29 @@
 import axios from 'axios'
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
+import type {
+  CompanyProfileCreate,
+  CompanyProfileUpdate,
+  CompanyProfileOut,
+  CompanyProfileWithContacts,
+  CompanyContactOut,
+  CompanyContactUpdate,
+  ContactResearchJobOut,
+  JobCompanyRelationshipCreate,
+  JobCompanyRelationshipOut,
+  JobContactRelationshipOut,
+  OutreachEmailDraftCreate,
+  OutreachEmailDraftUpdate,
+  OutreachEmailDraftOut,
+  OutreachGenerationRequest,
+  OutreachGenerationResponse,
+  OutreachTemplateInfo,
+  EmailVerificationRequest,
+  EmailVerificationResult,
+  CompanyResearchRequest,
+  CompanyResearchResponse,
+  JobCompanyIntelligence,
+  BulkContactVerifyResponse,
+} from '../types/companyIntelligence'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
@@ -27,6 +51,10 @@ class ApiClient {
         // Don't redirect on failed login attempts (which return 401 for invalid credentials)
         if (error.response?.status === 401 && this.tokens) {
           this.clearTokens()
+          // Also clear persisted auth so a reload doesn't restore the stale token
+          // and cause a /login -> 401 -> /login redirect loop
+          localStorage.removeItem('auth_tokens')
+          localStorage.removeItem('auth_user')
           window.location.href = '/login'
         }
         return Promise.reject(error)
@@ -314,8 +342,148 @@ class ApiClient {
   }
 
   async updateRouting(routing: Record<string, string | null>) {
-    const response = await this.client.put('/ai/routing', routing)
-    return response.data
+    // Backend expects individual routing updates (task + provider_name), not a bulk object
+    // Send each routing update sequentially
+    for (const [task, provider] of Object.entries(routing)) {
+      await this.client.put('/ai/routing', { task, provider_name: provider })
+    }
+    return routing
+  }
+
+  // Company Intelligence
+  async listCompanies(params?: { search?: string; limit?: number; offset?: number }) {
+    const response = await this.client.get('/company-intelligence/companies', { params })
+    return response.data as CompanyProfileOut[]
+  }
+
+  async createCompany(data: CompanyProfileCreate) {
+    const response = await this.client.post('/company-intelligence/companies', data)
+    return response.data as CompanyProfileOut
+  }
+
+  async getCompany(companyId: number) {
+    const response = await this.client.get(`/company-intelligence/companies/${companyId}`)
+    return response.data as CompanyProfileWithContacts
+  }
+
+  async updateCompany(companyId: number, data: CompanyProfileUpdate) {
+    const response = await this.client.patch(`/company-intelligence/companies/${companyId}`, data)
+    return response.data as CompanyProfileOut
+  }
+
+  async researchCompany(data: CompanyResearchRequest) {
+    const response = await this.client.post('/company-intelligence/research', data)
+    return response.data as CompanyResearchResponse
+  }
+
+  async listResearchJobs(params?: { limit?: number; offset?: number }) {
+    const response = await this.client.get('/company-intelligence/research/jobs', { params })
+    return response.data as ContactResearchJobOut[]
+  }
+
+  async getResearchJob(jobId: number) {
+    const response = await this.client.get(`/company-intelligence/research/jobs/${jobId}`)
+    return response.data as ContactResearchJobOut
+  }
+
+  async listContacts(companyId: number, verifiedOnly = false) {
+    const response = await this.client.get(`/company-intelligence/companies/${companyId}/contacts`, {
+      params: { verified_only: verifiedOnly },
+    })
+    return response.data as CompanyContactOut[]
+  }
+
+  async getContact(contactId: number) {
+    const response = await this.client.get(`/company-intelligence/contacts/${contactId}`)
+    return response.data as CompanyContactOut
+  }
+
+  async updateContact(contactId: number, data: CompanyContactUpdate) {
+    const response = await this.client.patch(`/company-intelligence/contacts/${contactId}`, data)
+    return response.data as CompanyContactOut
+  }
+
+  async verifyContactEmail(contactId: number) {
+    const response = await this.client.post(`/company-intelligence/contacts/${contactId}/verify`)
+    return response.data as CompanyContactOut
+  }
+
+  async bulkVerifyContacts(contactIds: number[]) {
+    const response = await this.client.post('/company-intelligence/contacts/bulk-verify', {
+      contact_ids: contactIds,
+    })
+    return response.data as BulkContactVerifyResponse
+  }
+
+  async discoverContacts(companyId: number, sourceUrls?: string[]) {
+    const response = await this.client.post(
+      `/company-intelligence/companies/${companyId}/discover-contacts`,
+      { source_urls: sourceUrls },
+    )
+    return response.data as CompanyContactOut[]
+  }
+
+  async scoreContactsForJob(jobId: number, companyProfileId?: number) {
+    const response = await this.client.post(
+      `/company-intelligence/jobs/${jobId}/score-contacts`,
+      null,
+      { params: { company_profile_id: companyProfileId } },
+    )
+    return response.data as JobContactRelationshipOut[]
+  }
+
+  async getScoredContacts(jobId: number) {
+    const response = await this.client.get(`/company-intelligence/jobs/${jobId}/scored-contacts`)
+    return response.data as JobContactRelationshipOut[]
+  }
+
+  async linkJobToCompany(jobId: number, data: JobCompanyRelationshipCreate) {
+    const response = await this.client.post(`/company-intelligence/jobs/${jobId}/link-company`, data)
+    return response.data as JobCompanyRelationshipOut
+  }
+
+  async autoLinkJobToCompany(jobId: number) {
+    const response = await this.client.post(`/company-intelligence/jobs/${jobId}/auto-link-company`)
+    return response.data as JobCompanyRelationshipOut
+  }
+
+  async getTemplates() {
+    const response = await this.client.get('/company-intelligence/outreach/templates')
+    return response.data as OutreachTemplateInfo[]
+  }
+
+  async generateOutreach(data: OutreachGenerationRequest) {
+    const response = await this.client.post('/company-intelligence/outreach/generate', data)
+    return response.data as OutreachGenerationResponse
+  }
+
+  async saveDraft(data: OutreachEmailDraftCreate) {
+    const response = await this.client.post('/company-intelligence/outreach/drafts', data)
+    return response.data as OutreachEmailDraftOut
+  }
+
+  async listDrafts(params?: { job_id?: number; contact_id?: number }) {
+    const response = await this.client.get('/company-intelligence/outreach/drafts', { params })
+    return response.data as OutreachEmailDraftOut[]
+  }
+
+  async updateDraft(draftId: number, data: OutreachEmailDraftUpdate) {
+    const response = await this.client.patch(`/company-intelligence/outreach/drafts/${draftId}`, data)
+    return response.data as OutreachEmailDraftOut
+  }
+
+  async deleteDraft(draftId: number) {
+    return this.client.delete(`/company-intelligence/outreach/drafts/${draftId}`)
+  }
+
+  async verifyEmail(data: EmailVerificationRequest) {
+    const response = await this.client.post('/company-intelligence/verify-email', data)
+    return response.data as EmailVerificationResult
+  }
+
+  async getJobCompanyIntelligence(jobId: number) {
+    const response = await this.client.get(`/company-intelligence/jobs/${jobId}/company-intelligence`)
+    return response.data as JobCompanyIntelligence
   }
 }
 
@@ -332,3 +500,4 @@ export const interviewApi = api
 export const assistantApi = api
 export const analyticsApi = api
 export const aiSettingsApi = api
+export const companyIntelligenceApi = api

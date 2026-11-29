@@ -134,12 +134,27 @@ def parse_plain_text(file_bytes: bytes) -> ParsedResume:
     return parsed
 
 
+from app.services.resumes.cache import content_hash, is_cache_valid
+
+_parse_cache: dict[str, tuple[ParsedResume, float]] = {}
+
 def parse_resume(file_bytes: bytes, filename: str) -> ParsedResume:
+    # Check cache
+    h = content_hash(file_bytes)
+    if h in _parse_cache and is_cache_valid(_parse_cache[h]):
+        return _parse_cache[h][0]
+
     lower = filename.lower()
     if lower.endswith(".pdf"):
-        return parse_pdf(file_bytes)
-    if lower.endswith(".docx"):
-        return parse_docx(file_bytes)
-    if lower.endswith(".txt") or lower.endswith(".md"):
-        return parse_plain_text(file_bytes)
-    raise ValueError(f"Unsupported resume format: {filename}")
+        res = parse_pdf(file_bytes)
+    elif lower.endswith(".docx"):
+        res = parse_docx(file_bytes)
+    elif lower.endswith(".txt") or lower.endswith(".md"):
+        res = parse_plain_text(file_bytes)
+    else:
+        raise ValueError(f"Unsupported resume format: {filename}")
+
+    # Cache result
+    from datetime import datetime, timezone
+    _parse_cache[h] = (res, datetime.now(timezone.utc).timestamp())
+    return res

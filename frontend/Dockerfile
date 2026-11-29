@@ -5,6 +5,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --legacy-peer-deps
 COPY . .
+# Set API base URL for production build (use relative /api/v1 for nginx proxy)
+ENV VITE_API_BASE=/api/v1
 RUN npm run build
 
 # Runtime stage: nginx serving the SPA

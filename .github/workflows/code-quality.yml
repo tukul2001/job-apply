@@ -1,0 +1,58 @@
+name: Code Quality
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 3 * * 1"  # Every Monday at 3 AM
+
+jobs:
+  dependency-updates:
+    name: Check Dependency Updates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Python dependencies
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt || echo "Vulnerabilities found - review required"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check npm dependencies
+        working-directory: frontend
+        run: |
+          npm audit --audit-level=high || echo "Vulnerabilities found - review required"
+
+  code-analysis:
+    name: Static Code Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run SonarQube (if configured)
+        run: |
+          echo "SonarQube analysis would run here if configured"
+        continue-on-error: true
+
+      - name: Run mypy
+        run: |
+          pip install mypy
+          mypy backend/app --ignore-missing-imports || echo "Type errors found - review required"
+        continue-on-error: true

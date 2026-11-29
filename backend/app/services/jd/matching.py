@@ -1,16 +1,22 @@
-"""Deterministic job matching engine.
+"""Deterministic job matching engine with caching.
 
 Every score is computed from structured data that already exists in the DB
 (candidate profile, parsed resume skills/experience, JD analysis). Nothing
 is guessed; a missing signal yields an explicit 0 for that criterion (with
 the breakdown explaining why) instead of a fabricated number.
+
+Caches results to avoid redundant computation for identical requests.
 """
 from __future__ import annotations
 
-import re
+import time
 from dataclasses import dataclass, field
+from functools import lru_cache
+import hashlib
+import json
 
-# Default criterion weights (sum = 100). Configurable by the caller.
+from app.core.cache import cache, get_cache_manager, match_score_key
+
 DEFAULT_WEIGHTS: dict[str, float] = {
     "tech": 35.0,
     "experience": 20.0,
@@ -46,7 +52,8 @@ class MatchContext:
 
 
 def normalize_skill(s: str) -> str:
-    return re.sub(r"[\s\-_/+]+", "", (s or "").lower())
+    import re
+    return re.sub(r"[\s\-_+/]+", "", (s or "").lower())
 
 
 def _normalize_set(skills: list[str]) -> set[str]:
@@ -93,6 +100,7 @@ def _infer_profile_level(ctx: MatchContext) -> int:
 
 
 def _responsibility_score(ctx: MatchContext) -> tuple[float, str]:
+    import re
     have = _infer_profile_level(ctx)
     want = _SENIORITY_RANK.get(ctx.job_seniority, 0)
     if ctx.job_seniority == "unknown":
@@ -106,6 +114,7 @@ def _responsibility_score(ctx: MatchContext) -> tuple[float, str]:
 
 
 def _role_score(ctx: MatchContext) -> tuple[float, str]:
+    import re
     if not ctx.profile_target_roles:
         return 0.5, "no target roles in profile; neutral credit"
     job_tokens = set(re.findall(r"[a-z0-9]+", ctx.job_title.lower()))
@@ -157,8 +166,40 @@ def _other_score(ctx: MatchContext) -> tuple[float, str]:
     return min(1.0, score), "salary disclosure + remote/salary bonus"
 
 
+def _context_to_dict(ctx: MatchContext) -> dict:
+    """Convert MatchContext to a hashable dict for caching."""
+    return {
+        'job_skills': sorted(ctx.job_skills),
+        'job_required_years': ctx.job_required_years,
+        'job_seniority': ctx.job_seniority,
+        'job_education': ctx.job_education,
+        'job_title': ctx.job_title,
+        'job_location': ctx.job_location,
+        'job_remote': ctx.job_remote,
+        'job_salary_present': ctx.job_salary_present,
+        'resume_skills': sorted(ctx.resume_skills),
+        'resume_experience_years': ctx.resume_experience_years,
+        'profile_experience_years': ctx.profile_experience_years,
+        'profile_location': ctx.profile_location,
+        'profile_remote_preference': ctx.profile_remote_preference,
+        'profile_target_roles': sorted(ctx.profile_target_roles),
+        'profile_education': ctx.profile_education,
+    }
+
+
+def _context_hash(ctx: MatchContext) -> str:
+    """Generate a hash of the context for caching."""
+    ctx_dict = _context_to_dict(ctx)
+    return hashlib.sha256(json.dumps(ctx_dict, sort_keys=True).encode()).hexdigest()
+
+
+@cache(ttl=300.0)  # Cache match results for 5 minutes
 def compute_match(ctx: MatchContext, weights: dict[str, float] | None = None) -> dict:
-    """Return {'score': 0..100, 'breakdown': {...}, 'weights': {...}, 'verdict': str}."""
+    """Return {'score': 0..100, 'breakdown': {...}, 'weights': {...}, 'verdict': str}.
+
+    Results are cached based on the MatchContext to avoid redundant computation.
+    The cache key is a hash of all context fields plus weights.
+    """
     w = {**DEFAULT_WEIGHTS, **(weights or {})}
     total_w = sum(w.values())
     criteria = {
@@ -178,3 +219,40 @@ def compute_match(ctx: MatchContext, weights: dict[str, float] | None = None) ->
         breakdown[name] = {"score": round(score, 3), "weight_pct": round(w.get(name, 0.0) / total_w * 100, 1), "detail": detail}
     verdict = "strong_match" if total >= 75 else "likely_match" if total >= 50 else "weak_match"
     return {"score": round(total * 100, 1), "breakdown": breakdown, "weights": w, "verdict": verdict}
+
+
+class MatchScoreCache:
+    """Cache manager for match scores with explicit key management."""
+
+    def __init__(self, ttl: float = 300.0):
+        self.ttl = ttl
+        self._manager = get_cache_manager()
+
+    def get(self, user_id: int, job_id: int, resume_id: int | None = None) -> dict | None:
+        """Get a cached match score."""
+        key = match_score_key(user_id, job_id, resume_id)
+        return self._manager.get('match_scores', key)
+
+    def set(self, user_id: int, job_id: int, resume_id: int | None, result: dict) -> None:
+        """Cache a match score."""
+        key = match_score_key(user_id, job_id, resume_id)
+        self._manager.set('match_scores', key, result, ttl=self.ttl)
+
+    def invalidate(self, user_id: int, job_id: int, resume_id: int | None = None) -> None:
+        """Remove a cached match score."""
+        key = match_score_key(user_id, job_id, resume_id)
+        self._manager.get_cache('match_scores').delete(key)
+
+    def invalidate_user(self, user_id: int) -> None:
+        """Invalidate all match scores for a user."""
+        # Note: This is a limitation of the simple in-memory cache
+        # In production with Redis, you could use KEYS pattern and delete
+        cache = self._manager.get_cache('match_scores')
+        # For simplicity, clear user-specific entries by pattern
+        for k in list(cache._cache.keys()):
+            if k.startswith(f"match:{user_id}:"):
+                cache.delete(k)
+
+
+# Global match score cache
+match_score_cache = MatchScoreCache()

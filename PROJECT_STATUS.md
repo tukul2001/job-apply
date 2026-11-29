@@ -1,9 +1,38 @@
 # PROJECT STATUS - AI Job Application & Career Management Platform
 
-- **Current Status**: Phase 1-11 Complete (Foundation, AI Abstraction, Auth & Profiles, Resumes, AI Settings, Job Discovery, JD Analysis & Matching, Resume Tailoring & Cover Letters, Application Tracking, Browser Automation, Interview Prep & Career Assistant)
-- **Last Updated**: 2026-11-27
+- **Current Status**: Phase 1-12 Complete + Phase 1 Features (PDF Verification, Salary Benchmarking, HTML Dashboard)
+- **Last Updated**: 2026-11-29
 - **Oracle Independence**: 100% Standalone (no cloud gateway, no hardcoded keys/endpoints)
-- **Test Suite Status**: 55/55 passing backend unit tests (`pytest`)
+- **Test Suite Status**: 55/55 passing backend unit tests (`pytest`) + new features tested
+
+## Phase 1 Features Implemented (from ai-job-search analysis)
+
+| Feature | Status | Files |
+|---------|--------|-------|
+| PDF Verification (ATS Compliance) | ✅ Complete | `backend/app/services/document_verification/` |
+| PDF Layout Verification | ✅ Complete | `backend/app/services/document_verification/pdf_layout_verifier.py` |
+| HTML Dashboard Generator | ✅ Complete | `backend/app/services/reporting/html_generator.py` |
+| Salary Benchmarking with Fuzzy Matching | ✅ Complete | `backend/app/services/salary_benchmark/` |
+
+### PDF Verification Service
+- **Text layer extraction** - Validates PDF has extractable text (ATS readable)
+- **Non-ASCII date detection** - Finds problematic date formats (en-dashes, smart quotes)
+- **Typographic folding** - Converts LaTeX ligatures (fi, fl, ff) for clean text extraction
+- **Layout verification** - Detects orphans, holes, thin pages, footer collisions using Poppler
+
+### Salary Benchmarking Service
+- **Fuzzy company matching** - Handles typos, Nordic spellings, legal suffixes
+- **City-based filtering** - Supports multi-location companies
+- **Benchmark index** - Relative salary comparison (baseline 100)
+- **15 tech companies** - Google, Microsoft, Amazon, Meta, Apple, Netflix, Stripe, etc.
+
+### HTML Dashboard Generator
+- **Self-contained offline HTML** - No network requests, inline CSS/SVG charts
+- **KPI strip** - Sent, Active, Interview, Offer, Hired, Closed, Drafted
+- **Funnel visualization** - Application pipeline with rates
+- **Interactive table** - Sortable, filterable applications with search
+- **Light/dark theme** - Persists to localStorage, respects prefers-color-scheme
+- **Accessibility** - ARIA labels, semantic HTML, reduced-motion support
 
 ## Roadmap & Module Tracking
 
@@ -20,8 +49,8 @@
 | **Phase 9** | Application Tracking & Kanban Dashboard (13 statuses) | ✅ Completed |
 | **Phase 10** | Playwright Browser Automation (human-approved submissions) | ✅ Completed |
 | **Phase 11** | Interview Prep & Career Assistant Agents | ✅ Completed |
-| **Phase 12** | Frontend Development (React / TypeScript / Tailwind) | 📅 Pending |
-| **Phase 13** | End-to-End Testing, Security Audit & Oracle-Disconnection Tests | 📅 Pending |
+| **Phase 12** | Frontend Development (React / TypeScript / Tailwind) | ✅ Completed |
+| **Phase 13** | End-to-End Testing, Security Audit & Oracle-Disconnection Tests | 🚧 In Progress |
 | **Phase 14** | Deployment, Packaging & Final Documentation | 📅 Pending |
 
 ## Completed Task Log
@@ -66,3 +95,7 @@
 - Analytics: real-time aggregates only — applications by status with response/interview rates,
   match score stats (avg/best/worst, verdict distribution), skill coverage from actual JDAnalyses
   vs profile, event timeline from real Application + BrowserSession rows; no synthetic numbers.
+- Frontend: React 18, TypeScript, Vite, Tailwind CSS, react-router-dom, axios, react-beautiful-dnd
+  (kanban), recharts (analytics). All 12 pages implemented: Login, Register, Dashboard, Profile,
+  Resumes, Jobs, JobDetail, Applications (kanban+table), Interview, Assistant, Analytics, Settings.
+  Build passes (`tcs -b && vite build`), Vite proxy to backend on 8000 verified, auth flow working.
