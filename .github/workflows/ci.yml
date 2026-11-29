@@ -32,6 +32,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Wait for PostgreSQL to be fully ready
+        run: |
+          echo "Waiting for PostgreSQL to be ready..."
+          for i in {1..60}; do
+            if pg_isready -h localhost -U postgres -d ai_career_agent_test >/dev/null 2>&1; then
+              echo "PostgreSQL is ready!"
+              break
+            fi
+            echo "Attempt $i: PostgreSQL not ready yet, waiting..."
+            sleep 2
+          done
+
+      - name: Create root role in PostgreSQL
+        run: |
+          echo "Creating root role..."
+          PGPASSWORD=postgres psql -h localhost -U postgres -d ai_career_agent_test -c "CREATE ROLE root WITH LOGIN SUPERUSER;"
+          echo "Root role created successfully"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -62,15 +80,6 @@ jobs:
       - name: Install poppler-utils for PDF verification
         run: |
           sudo apt-get update && sudo apt-get install -y poppler-utils
-
-      - name: Create root role in PostgreSQL
-        run: |
-          # Wait for PostgreSQL to be fully ready
-          for i in {1..30}; do
-            PGPASSWORD=postgres psql -h localhost -U postgres -d ai_career_agent_test -c "SELECT 1" && break
-            sleep 2
-          done
-          PGPASSWORD=postgres psql -h localhost -U postgres -d ai_career_agent_test -c "CREATE ROLE root WITH LOGIN SUPERUSER;"
 
       - name: Run Alembic migrations
         working-directory: backend
