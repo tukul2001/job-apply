@@ -170,13 +170,13 @@ def upgrade():
     op.create_index(
         "idx_company_contacts_company",
         "company_contacts",
-        ["company_id"],
+        ["company_profile_id"],
         postgresql_using="btree"
     )
     op.create_index(
         "idx_company_contacts_email",
         "company_contacts",
-        ["email"],
+        ["professional_email"],
         postgresql_using="btree",
         unique=False
     )
