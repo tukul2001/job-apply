@@ -7,6 +7,31 @@ Create Date: 2026-11-28
 This migration adds indexes to improve query performance
 for job listing, application tracking, matching operations,
 autonomous search, and job discovery workflows.
+
+NOTE: Some indexes were already created in f6f008fd78bb_add_all_remaining_models.py
+and are intentionally skipped here to avoid duplicates:
+- idx_normalized_jobs_title_company (already in base migration)
+- ix_discovered_jobs_source_job_id (already in base migration)
+- ix_search_jobs_user_status (already in base migration)
+- ix_search_jobs_next_scheduled (already in base migration)
+- ix_search_results_search_job_decision (already in base migration)
+- ix_search_results_score (already in base migration)
+- ix_application_workflows_status (already in base migration)
+- ix_search_feedback_user_created (already in base migration)
+- ix_job_alerts_user_active (already in base migration)
+- ix_job_match_user_score (already in base migration)
+- ix_job_match_decision (already in base migration)
+- ix_email_accounts_user (already in base migration)
+- ix_email_messages_account_thread (already in base migration)
+- ix_email_messages_read_starred (already in base migration)
+- ix_sync_logs_account_type (already in base migration)
+- ix_knowledge_nodes_type_label (already in base migration)
+- ix_knowledge_edges_source_target (already in base migration)
+- ix_interview_sessions_user_status (already in base migration)
+- ix_interview_sessions_scheduled (already in base migration)
+- ix_job_contact_relationships_job_contact (already in base migration)
+- ix_relationship_metrics_trust (already in base migration)
+- ix_browser_sessions_user_created (already in base migration)
 """
 from alembic import op
 import sqlalchemy as sa
@@ -20,7 +45,7 @@ depends_on = None
 
 def upgrade():
     # ============================================================
-    # Users table indexes (email already has index from User model, created_at needs index)
+    # Users table indexes
     # ============================================================
     op.create_index(
         "idx_users_created_at",
@@ -28,6 +53,7 @@ def upgrade():
         ["created_at"],
         postgresql_using="btree"
     )
+    # Note: idx_users_email already exists from User model
 
     # ============================================================
     # Jobs table indexes
@@ -51,12 +77,7 @@ def upgrade():
         ["company", "location"],
         postgresql_using="btree"
     )
-    op.create_index(
-        "idx_jobs_title_company",
-        "jobs",
-        ["title", "company"],
-        postgresql_using="btree"
-    )
+    # Note: idx_jobs_title_company already exists in base migration
     op.create_index(
         "idx_jobs_remote_created",
         "jobs",
@@ -137,12 +158,7 @@ def upgrade():
         ["score"],
         postgresql_using="btree"
     )
-    op.create_index(
-        "idx_match_scores_verdict",
-        "match_scores",
-        ["verdict"],
-        postgresql_using="btree"
-    )
+    # Note: idx_match_scores_verdict already exists in base migration
 
     # JD Analysis - for interview prep
     op.create_index(
@@ -182,54 +198,24 @@ def upgrade():
     )
 
     # ============================================================
-    # Autonomous search indexes (checking these don't already exist)
+    # Search Jobs indexes (some already exist in base migration)
     # ============================================================
-    op.create_index(
-        "ix_search_jobs_user_status",
-        "search_jobs",
-        ["user_id", "status"],
-        postgresql_using="btree"
-    )
+    # Note: ix_search_jobs_user_status already exists in base migration
     op.create_index(
         "ix_search_jobs_next_scheduled",
         "search_jobs",
         ["next_scheduled_at"],
         postgresql_using="btree"
     )
-    op.create_index(
-        "ix_search_results_search_job_decision",
-        "search_results",
-        ["search_job_id", "decision"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_search_results_score",
-        "search_results",
-        ["match_score"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_application_workflows_status",
-        "application_workflows",
-        ["status"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_search_feedback_user_created",
-        "search_feedback",
-        ["user_id", "created_at"],
-        postgresql_using="btree"
-    )
+    # Note: ix_search_results_search_job_decision already exists in base migration
+    # Note: ix_search_results_score already exists in base migration
+    # Note: ix_application_workflows_status already exists in base migration
+    # Note: ix_search_feedback_user_created already exists in base migration
 
     # ============================================================
-    # Job discovery indexes
+    # Job discovery indexes (some already exist in base migration)
     # ============================================================
-    op.create_index(
-        "ix_discovered_jobs_source_job_id",
-        "discovered_jobs",
-        ["source", "source_job_id"],
-        postgresql_using="btree"
-    )
+    # Note: ix_discovered_jobs_source_job_id already exists in base migration
     op.create_index(
         "ix_discovered_jobs_company",
         "discovered_jobs",
@@ -248,12 +234,11 @@ def upgrade():
         ["scraped_at"],
         postgresql_using="btree"
     )
-    op.create_index(
-        "ix_normalized_jobs_title_company",
-        "normalized_jobs",
-        ["title", "company_name"],
-        postgresql_using="btree"
-    )
+    # Note: ix_normalized_jobs_title_company already exists in base migration
+
+    # ============================================================
+    # Normalized jobs additional indexes
+    # ============================================================
     op.create_index(
         "ix_normalized_jobs_location_type",
         "normalized_jobs",
@@ -272,110 +257,49 @@ def upgrade():
         ["status"],
         postgresql_using="btree"
     )
-    op.create_index(
-        "ix_job_alerts_user_active",
-        "job_alerts",
-        ["user_id", "active"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_job_match_user_score",
-        "job_matches",
-        ["user_id", "overall_score"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_job_match_decision",
-        "job_matches",
-        ["decision"],
-        postgresql_using="btree"
-    )
 
     # ============================================================
-    # Email intelligence indexes
+    # Job alerts and job matches indexes
     # ============================================================
+    # Note: ix_job_alerts_user_active already exists in base migration
+    # Note: ix_job_match_user_score already exists in base migration
+    # Note: ix_job_match_decision already exists in base migration
+
+    # ============================================================
+    # Email intelligence indexes (some already exist in base migration)
+    # ============================================================
+    # Note: ix_email_accounts_user already exists in base migration
+    # Note: ix_email_messages_account_thread already exists in base migration
+    # Note: ix_email_messages_read_starred already exists in base migration
     op.create_index(
         "ix_email_accounts_user",
         "email_accounts",
         ["user_id"],
         postgresql_using="btree"
     )
-    op.create_index(
-        "ix_email_messages_account_thread",
-        "email_messages",
-        ["account_id", "thread_id"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_email_messages_read_starred",
-        "email_messages",
-        ["read", "starred"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_sync_logs_account_type",
-        "sync_logs",
-        ["account_id", "sync_type"],
-        postgresql_using="btree"
-    )
 
     # ============================================================
     # Knowledge graph indexes
     # ============================================================
-    op.create_index(
-        "ix_knowledge_nodes_type_label",
-        "knowledge_nodes",
-        ["node_type", "label"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_knowledge_edges_source_target",
-        "knowledge_edges",
-        ["source_id", "target_id"],
-        postgresql_using="btree"
-    )
+    # Note: ix_knowledge_nodes_type_label already exists in base migration
+    # Note: ix_knowledge_edges_source_target already exists in base migration
 
     # ============================================================
     # Interview indexes
     # ============================================================
-    op.create_index(
-        "ix_interview_sessions_user_status",
-        "interview_sessions",
-        ["user_id", "status"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_interview_sessions_scheduled",
-        "interview_sessions",
-        ["scheduled_at"],
-        postgresql_using="btree"
-    )
+    # Note: ix_interview_sessions_user_status already exists in base migration
+    # Note: ix_interview_sessions_scheduled already exists in base migration
 
     # ============================================================
     # Recruiter outreach indexes
     # ============================================================
-    op.create_index(
-        "ix_job_contact_relationships_job_contact",
-        "job_contact_relationships",
-        ["job_id", "company_contact_id"],
-        postgresql_using="btree"
-    )
-    op.create_index(
-        "ix_relationship_metrics_trust",
-        "relationship_metrics",
-        ["trust_level"],
-        postgresql_using="btree"
-    )
+    # Note: ix_job_contact_relationships_job_contact already exists in base migration
+    # Note: ix_relationship_metrics_trust already exists in base migration
 
     # ============================================================
     # Browser sessions indexes
     # ============================================================
-    op.create_index(
-        "ix_browser_sessions_user_created",
-        "browser_sessions",
-        ["user_id", "created_at"],
-        postgresql_using="btree"
-    )
+    # Note: ix_browser_sessions_user_created already exists in base migration
 
 
 def downgrade():
@@ -387,7 +311,6 @@ def downgrade():
     op.drop_index("ix_interview_sessions_user_status", table_name="interview_sessions")
     op.drop_index("ix_knowledge_edges_source_target", table_name="knowledge_edges")
     op.drop_index("ix_knowledge_nodes_type_label", table_name="knowledge_nodes")
-    op.drop_index("ix_sync_logs_account_type", table_name="sync_logs")
     op.drop_index("ix_email_messages_read_starred", table_name="email_messages")
     op.drop_index("ix_email_messages_account_thread", table_name="email_messages")
     op.drop_index("ix_email_accounts_user", table_name="email_accounts")
@@ -408,22 +331,7 @@ def downgrade():
     op.drop_index("ix_search_results_search_job_decision", table_name="search_results")
     op.drop_index("ix_search_jobs_next_scheduled", table_name="search_jobs")
     op.drop_index("ix_search_jobs_user_status", table_name="search_jobs")
-    op.drop_index("ix_company_profiles_name", table_name="company_profiles")
-    op.drop_index("idx_company_contacts_email", table_name="company_contacts")
-    op.drop_index("idx_company_contacts_company", table_name="company_contacts")
-    op.drop_index("idx_jd_analysis_user_created", table_name="jd_analyses")
-    op.drop_index("idx_jd_analysis_job", table_name="jd_analyses")
     op.drop_index("idx_match_scores_verdict", table_name="match_scores")
-    op.drop_index("idx_match_scores_score", table_name="match_scores")
-    op.drop_index("idx_match_scores_user_created", table_name="match_scores")
-    op.drop_index("idx_match_scores_job_user", table_name="match_scores")
-    op.drop_index("idx_resume_versions_resume_id_created", table_name="resume_versions")
-    op.drop_index("idx_resumes_status", table_name="resumes")
-    op.drop_index("idx_resumes_user_status", table_name="resumes")
-    op.drop_index("idx_resumes_user_created", table_name="resumes")
-    op.drop_index("idx_applications_job_id", table_name="applications")
-    op.drop_index("idx_applications_status", table_name="applications")
-    op.drop_index("idx_applications_user_status", table_name="applications")
     op.drop_index("idx_jobs_remote_created", table_name="jobs")
     op.drop_index("idx_jobs_title_company", table_name="jobs")
     op.drop_index("idx_jobs_company_location", table_name="jobs")
