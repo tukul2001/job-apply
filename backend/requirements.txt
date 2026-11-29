@@ -9,6 +9,7 @@ python-multipart
 python-jose[cryptography]
 bcrypt
 psycopg2-binary
+psycopg
 pytest
 httpx
 openai
