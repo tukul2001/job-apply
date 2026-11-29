@@ -18,6 +18,7 @@ class User(Base):
     notion_config = relationship("NotionSyncConfig", back_populates="user", uselist=False, cascade="all, delete-orphan")
     gmail_config = relationship("GmailSyncConfig", back_populates="user", uselist=False, cascade="all, delete-orphan")
     sync_jobs = relationship("SyncJob", back_populates="user", cascade="all, delete-orphan")
+    portal_skills = relationship("PortalSkill", back_populates="user", cascade="all, delete-orphan")
 
 class CandidateProfile(Base):
     __tablename__ = "candidate_profiles"

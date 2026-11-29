@@ -36,6 +36,7 @@ class PortalSkill(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # Relationships
+    user = relationship("User", back_populates="portal_skills")
     jobs = relationship("Job", back_populates="portal_skill", lazy="dynamic")
 
     __table_args__ = (
