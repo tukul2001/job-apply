@@ -1,6 +1,7 @@
 import os
 from sqlalchemy import Column, Integer, String, DateTime, JSON, ForeignKey, Boolean, Float
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from app.core.database import Base
 
 class User(Base):
@@ -11,6 +12,12 @@ class User(Base):
     full_name = Column(String)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships for Phase 3
+    templates = relationship("TemplateRegistry", back_populates="user", cascade="all, delete-orphan")
+    notion_config = relationship("NotionSyncConfig", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    gmail_config = relationship("GmailSyncConfig", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    sync_jobs = relationship("SyncJob", back_populates="user", cascade="all, delete-orphan")
 
 class CandidateProfile(Base):
     __tablename__ = "candidate_profiles"
@@ -40,8 +47,12 @@ class Job(Base):
     posted_at = Column(DateTime)
     source = Column(String, default="manual")  # manual, json_feed, LinkedIn, Indeed, etc.
     raw_data = Column(JSON)
+    portal_skill_id = Column(Integer, ForeignKey("portal_skills.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    # Relationships
+    portal_skill = relationship("PortalSkill", back_populates="jobs")
 
 class Application(Base):
     __tablename__ = "applications"

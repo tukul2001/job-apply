@@ -116,3 +116,6 @@ from app.models.integrations import (
     IntegrationCredential,
     JobSyncLog,
 )
+from app.models.portal import PortalSkill
+from app.models.template import TemplateRegistry
+from app.models.sync import NotionSyncConfig, GmailSyncConfig, SyncJob

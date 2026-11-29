@@ -21,6 +21,9 @@ from app.api.v1.endpoints import (
     resumes,
     salary_benchmark,
     tailoring,
+    portals,
+    templates,
+    sync,
 )
 
 api_router = APIRouter()
@@ -46,6 +49,9 @@ api_router.include_router(reporting.router)
 api_router.include_router(integrations.router)
 api_router.include_router(agents.router)
 api_router.include_router(application_workflow.router)
+api_router.include_router(portals.router)
+api_router.include_router(templates.router)
+api_router.include_router(sync.router)
 
 
 @api_router.get("/health")
