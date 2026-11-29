@@ -111,7 +111,9 @@ def find_pdftotext() -> Optional[str]:
     candidates: List[str] = []
     seen: set = set()
 
-    for entry in shutil.get_exec_path():
+    # Use PATH environment variable directly since shutil.get_exec_path() doesn't exist in Python 3.12+
+    import os
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
         candidate = shutil.which("pdftotext", path=entry)
         if candidate and candidate not in seen:
             seen.add(candidate)

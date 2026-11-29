@@ -78,11 +78,14 @@ def E(v: Any) -> str:
     return escape(str(v), quote=True)
 
 
-def iso_date(date_val: Optional[datetime.date]) -> str:
-    """Chronological sort key."""
-    if date_val:
+def iso_date(date_val) -> str:
+    """Chronological sort key - accepts date object or ISO string."""
+    if not date_val:
+        return ""
+    if isinstance(date_val, datetime.date):
         return date_val.isoformat()
-    return ""
+    # Already a string (ISO format from load_application_data)
+    return str(date_val)
 
 
 def get_bucket(status: str) -> str:
@@ -384,7 +387,8 @@ def render(d: Dict[str, Any]) -> str:
 
     # Waiting longest for a reply
     waiting = sorted(
-        ((r, datetime.date.fromisoformat(r["date"])) for r in rows if r["_b"] == "Active" and r["date"]),
+        ((r, datetime.date.fromisoformat(r["date"]) if isinstance(r["date"], str) else r["date"])
+         for r in rows if r["_b"] == "Active" and r["date"]),
         key=lambda x: x[1]
     )[:8]
     waiting = [
@@ -506,7 +510,14 @@ def render(d: Dict[str, Any]) -> str:
 
 def undated(sent: List) -> str:
     """Return note about undated applications."""
-    n = sum(1 for r in sent if not r.applied_date)
+    # Handle both Application objects and dicts
+    n = 0
+    for r in sent:
+        if isinstance(r, dict):
+            if not r.get("applied_date"):
+                n += 1
+        elif hasattr(r, 'applied_date') and not r.applied_date:
+            n += 1
     return f" · {n} without a usable date, left out" if n else ""
 
 
