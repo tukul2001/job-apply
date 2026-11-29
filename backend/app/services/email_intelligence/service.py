@@ -188,6 +188,9 @@ def update_account_tokens(
     if refresh_token is not None:
         account.refresh_token_encrypted = _encrypt_token(refresh_token)
     if expires_at is not None:
+        # Ensure timezone-aware datetime is stored properly
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
         account.token_expires_at = expires_at
 
     account.connection_error = None
@@ -260,24 +263,47 @@ def bulk_create_email_messages(
     account_id: int,
     messages: list[EmailMessageCreate],
 ) -> tuple[int, int]:
-    """Bulk create email messages. Returns (added, updated)."""
+    """Bulk create email messages. Returns (added, updated).
+
+    Deduplicates within batch (keeping last occurrence) and only counts
+    as "updated" when data actually differs from existing record.
+    """
     added = 0
     updated = 0
 
+    # Keep the last occurrence of each message_id in the batch
+    msg_map = {}
     for msg_data in messages:
+        msg_map[msg_data.message_id] = msg_data
+
+    for msg_data in msg_map.values():
         existing = db.query(EmailMessage).filter(
             EmailMessage.email_account_id == account_id,
             EmailMessage.message_id == msg_data.message_id,
         ).first()
 
+        msg_dict = msg_data.model_dump()
+
         if existing:
-            # Update existing
-            for key, value in msg_data.model_dump().items():
+            has_changes = False
+            for key, value in msg_dict.items():
                 if value is not None:
-                    setattr(existing, key, value)
-            updated += 1
+                    existing_val = getattr(existing, key, None)
+                    # Normalize datetimes for comparison (SQLite stores naive, input is aware)
+                    if isinstance(value, datetime) and isinstance(existing_val, datetime):
+                        # Convert both to naive UTC for comparison
+                        value_cmp = value.replace(tzinfo=None) if value.tzinfo else value
+                        existing_cmp = existing_val.replace(tzinfo=None) if existing_val.tzinfo else existing_val
+                        if value_cmp.replace(microsecond=0) != existing_cmp.replace(microsecond=0):
+                            setattr(existing, key, value)
+                            has_changes = True
+                    elif existing_val != value:
+                        setattr(existing, key, value)
+                        has_changes = True
+            if has_changes:
+                updated += 1
         else:
-            message = EmailMessage(**msg_data.model_dump())
+            message = EmailMessage(**msg_dict)
             db.add(message)
             added += 1
 
@@ -392,9 +418,11 @@ def update_email_message(
 
 def mark_messages_read(db: Session, user_id: int, message_ids: list[int]) -> int:
     """Mark multiple messages as read."""
-    count = db.query(EmailMessage).join(EmailAccount).filter(
-        EmailAccount.user_id == user_id,
+    # Use subquery to avoid join() + update() compatibility issue
+    account_ids = db.query(EmailAccount.id).filter(EmailAccount.user_id == user_id).subquery()
+    count = db.query(EmailMessage).filter(
         EmailMessage.id.in_(message_ids),
+        EmailMessage.email_account_id.in_(account_ids),
     ).update({EmailMessage.is_read: True}, synchronize_session=False)
     db.commit()
     return count
@@ -402,9 +430,11 @@ def mark_messages_read(db: Session, user_id: int, message_ids: list[int]) -> int
 
 def mark_messages_starred(db: Session, user_id: int, message_ids: list[int], starred: bool = True) -> int:
     """Mark multiple messages as starred/unstarred."""
-    count = db.query(EmailMessage).join(EmailAccount).filter(
-        EmailAccount.user_id == user_id,
+    # Use subquery to avoid join() + update() compatibility issue
+    account_ids = db.query(EmailAccount.id).filter(EmailAccount.user_id == user_id).subquery()
+    count = db.query(EmailMessage).filter(
         EmailMessage.id.in_(message_ids),
+        EmailMessage.email_account_id.in_(account_ids),
     ).update({EmailMessage.is_starred: starred}, synchronize_session=False)
     db.commit()
     return count
@@ -417,9 +447,11 @@ def move_messages_to_folder(
     folder: EmailFolder,
 ) -> int:
     """Move multiple messages to a folder."""
-    count = db.query(EmailMessage).join(EmailAccount).filter(
-        EmailAccount.user_id == user_id,
+    # Use subquery to avoid join() + update() compatibility issue
+    account_ids = db.query(EmailAccount.id).filter(EmailAccount.user_id == user_id).subquery()
+    count = db.query(EmailMessage).filter(
         EmailMessage.id.in_(message_ids),
+        EmailMessage.email_account_id.in_(account_ids),
     ).update({EmailMessage.folder: folder}, synchronize_session=False)
     db.commit()
     return count
@@ -799,7 +831,11 @@ def update_sync_log(
     if completed:
         log.completed_at = datetime.now(timezone.utc)
         if log.started_at:
-            duration = log.completed_at - log.started_at
+            # Handle both timezone-aware and naive datetimes
+            started = log.started_at
+            if started.tzinfo is None:
+                started = started.replace(tzinfo=timezone.utc)
+            duration = log.completed_at - started
             log.duration_ms = int(duration.total_seconds() * 1000)
 
     db.add(log)

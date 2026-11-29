@@ -8,8 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.jd import JDAnalysis, MatchScore
-from app.models.models import CandidateProfile, User
-from app.models.job_discovery import NormalizedJob
+from app.models.models import CandidateProfile, Job, User
 from app.models.resume import Resume
 from app.services.jd.analysis import analyze_jd
 from app.services.jd.matching import MatchContext, compute_match
@@ -31,8 +30,8 @@ def analyze_job(db: Session, user_id: int, job_id: int, force: bool = False) -> 
         if existing:
             return existing
 
-    # Fetch job details for analysis (NormalizedJob from normalized_jobs table)
-    job = db.get(NormalizedJob, job_id)
+    # Fetch job details for analysis (Job from jobs table)
+    job = db.get(Job, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
@@ -81,8 +80,8 @@ def match_job(
         job_education=analysis.education_required,
         job_title=job.title or "",
         job_location=job.location or "",
-        job_remote=job.remote_type == "remote",
-        job_salary_present=bool(job.salary_min),
+        job_remote=job.remote,
+        job_salary_present=bool(job.salary_range),
         resume_skills=(resume.parsed_skills or []) if resume else [],
         resume_experience_years=0.0,  # years live on the profile; resumes carry skills only
         profile_experience_years=profile.experience_years if profile else None,
@@ -121,8 +120,8 @@ def match_job(
     return out
 
 
-def _owned_job(db: Session, user_id: int, job_id: int) -> NormalizedJob:
-    job = db.get(NormalizedJob, job_id)
+def _owned_job(db: Session, user_id: int, job_id: int) -> Job:
+    job = db.get(Job, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job

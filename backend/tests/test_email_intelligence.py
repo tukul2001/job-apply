@@ -239,7 +239,11 @@ class TestEmailAccountTokens:
         # Since _fernet is monkeypatched, encryption happens with our fake
         assert updated.access_token_encrypted is not None
         assert updated.refresh_token_encrypted is not None
-        assert updated.token_expires_at == new_expires
+        # SQLite doesn't preserve timezone info, so compare naive versions
+        # The stored value loses tzinfo in SQLite, but the relative time is preserved
+        stored_expires_naive = updated.token_expires_at.replace(tzinfo=None) if updated.token_expires_at.tzinfo else updated.token_expires_at
+        expected_expires_naive = new_expires.replace(tzinfo=None)
+        assert stored_expires_naive == expected_expires_naive, f"Expected {expected_expires_naive}, got {stored_expires_naive}"
         assert updated.connection_error is None
 
     def test_update_account_sync_status(self, db_session):
