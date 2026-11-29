@@ -59,6 +59,10 @@ jobs:
         run: |
           playwright install chromium --with-deps || true
 
+      - name: Create root role in PostgreSQL
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d ai_career_agent_test -c "CREATE ROLE root WITH LOGIN SUPERUSER;" || true
+
       - name: Run Alembic migrations
         working-directory: backend
         run: |
@@ -106,7 +110,9 @@ jobs:
             ${{ runner.os }}-node-
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npm install @rollup/rollup-linux-x64-gnu --save-dev
 
       - name: Lint
         run: npm run lint || true
