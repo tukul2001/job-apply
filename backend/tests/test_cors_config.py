@@ -19,6 +19,8 @@ def test_default_origins_when_unset(monkeypatch):
         "http://127.0.0.1:3000",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://10.0.0.94:5173",  # LAN IP for Windows access
+        "http://100.88.147.4:5173",  # Tailscale IP
     ]
 
 

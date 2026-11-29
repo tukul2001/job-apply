@@ -15,24 +15,24 @@ from sqlalchemy.orm import Session
 
 from app.models.career import CoverLetter
 from app.models.jd import JDAnalysis
-from app.models.models import CandidateProfile, User
+from app.models.models import CandidateProfile, Job, User
 from app.models.resume import Resume, ResumeVersion
 from app.models.job_discovery import NormalizedJob
 from app.services.ai.llm import LLMTask
 from app.services.ai.service import ai_service
 
 
-def _jd_context(db: Session, user_id: int, job: NormalizedJob) -> dict:
+def _jd_context(db: Session, user_id: int, job_id: int, job_type: str = "normalized") -> dict:
     analysis = (
         db.query(JDAnalysis)
-        .filter(JDAnalysis.user_id == user_id, JDAnalysis.job_id == job.id)
+        .filter(JDAnalysis.user_id == user_id, JDAnalysis.job_id == job_id)
         .order_by(JDAnalysis.created_at.desc())
         .first()
     )
     from app.services.jd.service import analyze_job
 
     if analysis is None:
-        analysis = analyze_job(db, user_id, job.id)
+        analysis = analyze_job(db, user_id, job_id, job_type=job_type)
     return {
         "skills": analysis.job_skills or [],
         "years": analysis.required_years,
@@ -91,10 +91,11 @@ def _deterministic_tailored_resume(facts: dict, jd: dict, resume_text: str | Non
     return "\n".join(lines)
 
 
-def _deterministic_cover_letter(job: NormalizedJob, jd: dict, facts: dict) -> str:
+def _deterministic_cover_letter(job: NormalizedJob | Job, jd: dict, facts: dict) -> str:
     skills = ", ".join(facts["skills"][:8]) or "relevant skills"
+    company_name = job.company_name if hasattr(job, 'company_name') else job.company
     opening = (
-        f"Dear {job.company_name} hiring team," if job.company_name else "Dear Hiring Team,"
+        f"Dear {company_name} hiring team," if company_name else "Dear Hiring Team,"
     )
     years_line = f" With {facts['years']:g} years of experience" if facts.get("years") else ""
     loc = facts.get("location")
@@ -135,15 +136,26 @@ def tailor_resume(
     resume_id: int,
     job_id: int,
     use_llm: bool = True,
+    job_type: str = "normalized",
 ) -> ResumeVersion:
     resume = db.query(Resume).filter(Resume.id == resume_id, Resume.user_id == user_id).first()
     if resume is None:
         raise HTTPException(status_code=404, detail="Resume not found")
-    job = db.get(NormalizedJob, job_id)
+
+    # Try to get job based on job_type
+    if job_type == "normalized":
+        job = db.get(NormalizedJob, job_id)
+    else:
+        job = db.get(Job, job_id)
+
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
 
-    jd = _jd_context(db, user_id, job)
+    # Validate job ownership: user's own jobs or system-shared (user_id IS NULL)
+    if hasattr(job, 'user_id') and job.user_id is not None and job.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    jd = _jd_context(db, user_id, job_id, job_type=job_type)
     facts = _user_facts(db, user_id, resume)
 
     deterministic = lambda: _deterministic_tailored_resume(facts, jd, resume.parsed_text)
@@ -151,8 +163,9 @@ def tailor_resume(
     content = None
     source = "deterministic"
     if use_llm:
+        company_name = job.company_name if hasattr(job, 'company_name') else job.company
         prompt = (
-            f"Tailor the candidate's resume for: {job.title} at {job.company_name or 'company'}. "
+            f"Tailor the candidate's resume for: {job.title} at {company_name or 'company'}. "
             f"JD requirements: {', '.join(jd['skills']) or 'none detected'}. "
             "Use only the fenced candidate content below; keep every fact grounded."
         )
@@ -173,7 +186,7 @@ def tailor_resume(
 
 
 def _store_tailored_version(
-    db: Session, user_id: int, resume: Resume, job: NormalizedJob, content: str, source: str
+    db: Session, user_id: int, resume: Resume, job: NormalizedJob | Job, content: str, source: str
 ) -> ResumeVersion:
     next_version = (
         db.query(ResumeVersion.version)
@@ -182,12 +195,16 @@ def _store_tailored_version(
         .first()
     )
     version_num = next_version[0] + 1 if next_version else 1
+
+    # Handle both job types for company name
+    company_name = job.company_name if hasattr(job, 'company_name') else job.company
+
     version = ResumeVersion(
         resume_id=resume.id,
         version=version_num,
         content_text=content,
         content_json={"job_id": job.id, "source": source},
-        note=f"Tailored for {job.title} ({source})",
+        note=f"Tailored for {job.title} at {company_name or 'company'} ({source})",
     )
     db.add(version)
     db.commit()
@@ -201,17 +218,27 @@ def generate_cover_letter(
     job_id: int,
     resume_id: int | None = None,
     use_llm: bool = True,
+    job_type: str = "normalized",
 ) -> CoverLetter:
-    job = db.get(NormalizedJob, job_id)
+    # Try to get job based on job_type
+    if job_type == "normalized":
+        job = db.get(NormalizedJob, job_id)
+    else:
+        job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
+
+    # Validate job ownership: user's own jobs or system-shared (user_id IS NULL)
+    if hasattr(job, 'user_id') and job.user_id is not None and job.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Job not found")
+
     resume = None
     if resume_id:
         resume = db.query(Resume).filter(Resume.id == resume_id, Resume.user_id == user_id).first()
         if resume is None:
             raise HTTPException(status_code=404, detail="Resume not found")
 
-    jd = _jd_context(db, user_id, job)
+    jd = _jd_context(db, user_id, job_id, job_type=job_type)
     facts = _user_facts(db, user_id, resume)
 
     deterministic = lambda: _deterministic_cover_letter(job, jd, facts)
@@ -220,16 +247,19 @@ def generate_cover_letter(
     source = "deterministic"
     if use_llm:
         candidate_blob = resume.parsed_text if resume else ""
+        company_name = job.company_name if hasattr(job, 'company_name') else job.company
+        location = job.location if hasattr(job, 'location') else None
+        description = job.description if hasattr(job, 'description') else None
         prompt = (
-            f"Write a cover letter for: {job.title} at {job.company_name or 'company'} "
-            f"in {job.location or 'remote'}. JD highlights: {', '.join(jd['skills']) or 'none'}. "
+            f"Write a cover letter for: {job.title} at {company_name or 'company'} "
+            f"in {location or 'remote'}. JD highlights: {', '.join(jd['skills']) or 'none'}. "
             "Use only the fenced candidate content below; keep every claim grounded."
         )
         result = ai_service.run(
             LLMTask.COVER_LETTER,
             prompt=prompt,
             system=_COVER_SYSTEM,
-            untrusted_content=[candidate_blob, job.description or ""],
+            untrusted_content=[candidate_blob, description or ""],
             fallback=deterministic,
         )
         body = result.value

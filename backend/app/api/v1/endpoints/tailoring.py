@@ -16,13 +16,18 @@ def tailor_resume(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     payload: TailorIn | None = None,
+    job_type: str = "job",
 ):
     """Generate a tailored resume version for a specific job. Grounded in the
     candidate's profile/resume only; LLM is optional and fenced against
-    prompt injection."""
+    prompt injection.
+
+    Args:
+        job_type: "job" for regular Job table, "normalized" for NormalizedJob table
+    """
     if payload is None:
         payload = TailorIn()
-    version = career_service.tailor_resume(db, user.id, resume_id, job_id, payload.use_llm)
+    version = career_service.tailor_resume(db, user.id, resume_id, job_id, payload.use_llm, job_type=job_type)
     out = TailoredResumeOut.model_validate(version)
     meta = version.content_json or {}
     out.source = meta.get("source", "deterministic")
@@ -37,12 +42,17 @@ def generate_cover_letter(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     payload: CoverLetterIn | None = None,
+    job_type: str = "job",
 ):
     """Generate a cover letter for a job. Grounded in candidate data only;
-    LLM is optional and fenced."""
+    LLM is optional and fenced.
+
+    Args:
+        job_type: "job" for regular Job table, "normalized" for NormalizedJob table
+    """
     if payload is None:
         payload = CoverLetterIn()
-    return career_service.generate_cover_letter(db, user.id, job_id, resume_id, payload.use_llm)
+    return career_service.generate_cover_letter(db, user.id, job_id, resume_id, payload.use_llm, job_type=job_type)
 
 
 @router.get("/cover-letters", response_model=list[CoverLetterOut])

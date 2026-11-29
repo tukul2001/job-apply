@@ -9,16 +9,20 @@ from sqlalchemy.orm import Session
 
 from app.models.jd import JDAnalysis, MatchScore
 from app.models.models import CandidateProfile, Job, User
+from app.models.job_discovery import NormalizedJob
 from app.models.resume import Resume
 from app.services.jd.analysis import analyze_jd
 from app.services.jd.matching import MatchContext, compute_match
 
 
-def analyze_job(db: Session, user_id: int, job_id: int, force: bool = False) -> JDAnalysis:
+def analyze_job(db: Session, user_id: int, job_id: int, force: bool = False, job_type: str = "job") -> JDAnalysis:
     """Analyze a job description and cache the analysis.
 
     Caches results per (user_id, job_id) so analysis is only done once.
     The result is deterministic and reproducible; same job always yields same analysis.
+
+    Args:
+        job_type: "job" for Job model (jobs table), "normalized" for NormalizedJob (normalized_jobs table)
     """
     if not force:
         existing = (
@@ -30,12 +34,21 @@ def analyze_job(db: Session, user_id: int, job_id: int, force: bool = False) -> 
         if existing:
             return existing
 
-    # Fetch job details for analysis (Job from jobs table)
-    job = db.get(Job, job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+    # Fetch job details for analysis
+    if job_type == "normalized":
+        job = db.get(NormalizedJob, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found")
+        description = job.description
+        title = job.title
+    else:
+        job = db.get(Job, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found")
+        description = job.description
+        title = job.title
 
-    result = analyze_jd(job.description, job.title)
+    result = analyze_jd(description, title)
     row = JDAnalysis(
         user_id=user_id,
         job_id=job_id,

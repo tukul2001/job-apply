@@ -327,7 +327,7 @@ class ApplicationWorkflowService:
         ).first()
 
         # Analyze job description
-        jd_analysis = analyze_job(self.db, workflow.user_id, job.id)
+        jd_analysis = analyze_job(self.db, workflow.user_id, job.id, job_type="normalized")
 
         # Build match context and compute match score
         ctx = MatchContext(
